@@ -23,6 +23,21 @@ change like it.
   asks each Home Assistant version for its fields in that version's terms and
   builds each description in one step. Behavior is unchanged on every
   supported version, back to 2025.2.
+- **The webhook URL could end up in Home Assistant's history.** Turning on
+  activity automations in Fleet logs an activity whose details include the
+  destination URL. That URL is the webhook's only credential, and with activity
+  events on, the integration fired it unchanged, so the recorder and logbook
+  stored it. Any detail ending in `webhook_url` is now redacted from activity
+  events, as it already was from diagnostics.
+
+### Changed
+
+- The options form now says to use Home Assistant's IP address in the webhook
+  URL if the Fleet server cannot resolve the host name shown. Home Assistant
+  builds that URL from its own network settings, which on Home Assistant OS
+  is often `homeassistant:8123`.
+- The README has a section on troubleshooting webhook delivery, from setting
+  webhooks up against a production Fleet 4.94.
 
 ### Added
 

@@ -515,3 +515,37 @@ async def test_diagnostics_redact_webhook_id(hass, webhook_entry, post) -> None:
     assert diagnostics["webhooks"]["enabled"] is True
     assert diagnostics["webhooks"]["local_only"] is True
     assert diagnostics["webhooks"]["deliveries_since_start"] == {"activity": 1}
+
+
+async def test_webhook_url_redacted_from_activity_events(
+    hass, aioclient_mock, mock_config_entry, post
+) -> None:
+    """Fleet logs the destination URL when activity automations are enabled.
+
+    That URL is this webhook's only credential, so it must not reach the event
+    bus, and from there the recorder. The two reports still match as one.
+    """
+    mock_config_entry.add_to_hass(hass)
+    hass.config_entries.async_update_entry(
+        mock_config_entry, options={CONF_WEBHOOKS: True, CONF_ACTIVITY_EVENTS: True}
+    )
+    mock_fleet(aioclient_mock)
+    assert await hass.config_entries.async_setup(mock_config_entry.entry_id)
+    await hass.async_block_till_done()
+    events = async_capture_events(hass, EVENT_ACTIVITY)
+    secret = (
+        f"http://ha.local:8123/api/webhook/{mock_config_entry.data[CONF_WEBHOOK_ID]}"
+    )
+    body = webhook_activity("enabled_activity_automations", {"webhook_url": secret})
+
+    await post(mock_config_entry, body)
+    await inventory_poll(
+        hass,
+        mock_config_entry,
+        aioclient_mock,
+        activities=activities_payload(polled(60, body)),
+    )
+
+    assert len(events) == 1
+    assert events[0].data["details"] == {"webhook_url": "**REDACTED**"}
+    assert secret not in str(hass.states.async_all())

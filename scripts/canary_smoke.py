@@ -187,6 +187,14 @@ async def main() -> int:
         if hass is None:
             print("Home Assistant failed to set up.")
             return 1
+        if hass.config.recovery_mode:
+            # Custom integrations are never loaded in recovery mode, so every
+            # check below would fail for a reason that has nothing to do with
+            # the integration.
+            print("Home Assistant started in recovery mode; see the log above.")
+            await hass.async_stop()
+            await fleet.cleanup()
+            return 1
         recorder = _Recorder()
         logging.getLogger().addHandler(recorder)
         failures: list[str] = []

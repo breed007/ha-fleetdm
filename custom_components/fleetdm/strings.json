@@ -53,7 +53,7 @@
     "step": {
       "init": {
         "title": "Fleet options",
-        "description": "Fleet host status and policy counts only refresh as fast as your osquery agents check in, so polling faster than about a minute rarely surfaces anything new. This fleet currently has {host_count} hosts.\n\nTo have Fleet push activities and failing policies instead of waiting for the next poll, turn on webhooks below, then paste this URL into Fleet's activity and policy automations: {webhook_url}",
+        "description": "Fleet host status and policy counts only refresh as fast as your osquery agents check in, so polling faster than about a minute rarely surfaces anything new. This fleet currently has {host_count} hosts.\n\nTo have Fleet push activities and failing policies instead of waiting for the next poll, turn on webhooks below, then paste this URL into Fleet's activity and policy automations: {webhook_url}\n\nThe address comes from Home Assistant's network settings. If the Fleet server cannot resolve that host name, use Home Assistant's IP address in its place.",
         "data": {
           "summary_interval": "Update interval",
           "redact_hostnames_in_diagnostics": "Redact hostnames in diagnostics",
