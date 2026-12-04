@@ -7,6 +7,34 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-04
+
+Ready for Home Assistant 2026.12, plus an early warning for the next upstream
+change like it.
+
+### Fixed
+
+- **Deprecation warnings on Home Assistant 2026.12.** 2026.12 logs three
+  warnings when the integration sets up, each saying it stops working in
+  2027.12. All three come from how the integration built its device
+  descriptions, which 2026.11 turned into dataclasses: it read the old
+  TypedDict key sets, unpacked the hub's description into the device
+  registry, and set the parent link on a description after building it. It now
+  asks each Home Assistant version for its fields in that version's terms and
+  builds each description in one step. Behavior is unchanged on every
+  supported version, back to 2025.2.
+
+### Added
+
+- **A weekly canary against the newest Home Assistant.** The test suite runs
+  on a harness that trails Home Assistant releases and cannot load on newer
+  ones, which is how 2026.12's changes went unnoticed. A new scheduled
+  workflow installs the latest Home Assistant from PyPI, boots it with the
+  integration against a fake Fleet server, checks that the entities and
+  devices are created, and fails on any deprecation reported against the
+  integration. It found two of the three warnings above that a manual check
+  had missed.
+
 ## [0.7.1] - 2026-11-12
 
 Keeps the integration clean on Home Assistant 2026.11 and ready for 2026.12.
@@ -348,7 +376,8 @@ First release. Fleet-level monitoring and per-policy compliance, read-only.
   tier, with the drift baseline seeding silently rather than firing an event
   for each of the 23 already-failing policies
 
-[Unreleased]: https://github.com/breed007/ha-fleetdm/compare/v0.7.1...HEAD
+[Unreleased]: https://github.com/breed007/ha-fleetdm/compare/v0.8.0...HEAD
+[0.8.0]: https://github.com/breed007/ha-fleetdm/compare/v0.7.1...v0.8.0
 [0.7.1]: https://github.com/breed007/ha-fleetdm/compare/v0.7.0...v0.7.1
 [0.7.0]: https://github.com/breed007/ha-fleetdm/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/breed007/ha-fleetdm/compare/v0.5.0...v0.6.0

@@ -1,4 +1,4 @@
-"""Regression tests for the 0.7 code review fixes."""
+"""Regression tests for the 0.7 code review fixes and later compatibility fixes."""
 
 from __future__ import annotations
 
@@ -258,3 +258,21 @@ async def test_no_store_writes_until_webhooks_deliver(
     # webhook ever delivered that is not a reason to save.
     assert inventory._matcher.revision == revision
     assert len(inventory._matcher.as_json()) == 1
+
+
+# --- DeviceInfo shape ---------------------------------------------------------------
+
+
+def test_device_info_keys_follow_home_assistant_version() -> None:
+    """Parent linking is chosen without reading the deprecated TypedDict key sets.
+
+    Home Assistant 2026.12 warns on reading ``DeviceInfo.__required_keys__`` and
+    2027.12 removes it; the keys must still be found on every supported version.
+    """
+    from homeassistant.const import MAJOR_VERSION, MINOR_VERSION
+
+    from custom_components.fleetdm import entity
+
+    keys = entity._device_info_keys()
+    assert {"identifiers", "name", "manufacturer"} <= keys
+    assert entity._LINK_BY_DEVICE_ID is ((MAJOR_VERSION, MINOR_VERSION) >= (2026, 9))

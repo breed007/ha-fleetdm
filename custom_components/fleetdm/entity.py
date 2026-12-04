@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import dataclasses
 from collections.abc import Callable
 from typing import TYPE_CHECKING, Any, override
 
@@ -30,12 +31,26 @@ from .coordinator import (
 if TYPE_CHECKING:
     from . import FleetConfigEntry
 
+
+def _device_info_keys() -> set[str]:
+    """List the keys this Home Assistant's DeviceInfo accepts.
+
+    DeviceInfo was a TypedDict until 2026.11 and is a dataclass from then on.
+    2026.12 deprecates reading the TypedDict key sets from the dataclass, and
+    2027.12 removes them, so ask each shape in its own terms.
+    """
+    # Typed loosely on purpose: whichever shape the installed Home Assistant
+    # has, the type checker would call the other branch unreachable.
+    device_info: Any = DeviceInfo
+    if dataclasses.is_dataclass(device_info):
+        return {field.name for field in dataclasses.fields(device_info)}
+    return set(device_info.__annotations__)
+
+
 # Home Assistant 2026.9 deprecated linking a device to its parent by the
 # parent's identifier, removing it in 2027.8, in favor of the parent's registry
 # ID. 2025.2 accepts only the identifier. Use whichever this version has.
-_LINK_BY_DEVICE_ID = "via_device_id" in (
-    DeviceInfo.__required_keys__ | DeviceInfo.__optional_keys__
-)
+_LINK_BY_DEVICE_ID = "via_device_id" in _device_info_keys()
 
 
 def policy_unique_id(entry_id: str, policy_id: int, key: str) -> str:
@@ -52,16 +67,30 @@ def fleet_unique_id(entry_id: str, key: str) -> str:
     return f"{entry_id}_{key}"
 
 
+def hub_device_fields(
+    entry_id: str, coordinator: FleetSummaryCoordinator
+) -> dict[str, Any]:
+    """Describe the Fleet server itself, the device everything else hangs off.
+
+    A plain dict, so it can go to both DeviceInfo and the device registry.
+    From 2026.12, unpacking a DeviceInfo into the registry is deprecated.
+    """
+    return {
+        "identifiers": {(DOMAIN, entry_id)},
+        "name": "Fleet",
+        "manufacturer": MANUFACTURER,
+        "model": "Fleet server",
+        "sw_version": coordinator.version.get("version"),
+        "configuration_url": coordinator.client.base_url,
+    }
+
+
 def hub_device_info(entry_id: str, coordinator: FleetSummaryCoordinator) -> DeviceInfo:
-    """Describe the Fleet server itself, the device everything else hangs off."""
-    return DeviceInfo(
-        identifiers={(DOMAIN, entry_id)},
-        name="Fleet",
-        manufacturer=MANUFACTURER,
-        model="Fleet server",
-        sw_version=coordinator.version.get("version"),
-        configuration_url=coordinator.client.base_url,
-    )
+    """Describe the hub device for an entity."""
+    # Before 2026.11 DeviceInfo is a TypedDict, which the type checker will not
+    # build from a plain dict; from 2026.11 it is a dataclass, which it will.
+    info: DeviceInfo = DeviceInfo(**hub_device_fields(entry_id, coordinator))  # type: ignore[typeddict-item,unused-ignore]
+    return info
 
 
 class FleetEntity(CoordinatorEntity[FleetSummaryCoordinator]):
@@ -255,21 +284,23 @@ class FleetHostEntity(CoordinatorEntity[FleetInventoryCoordinator]):
         self._attr_unique_id = host_unique_id(entry.entry_id, host_id, key)
 
         host = self.host
-        device_info = DeviceInfo(
+        # Chosen before DeviceInfo is built: from 2026.12 a DeviceInfo is a
+        # dataclass, and setting a key on it afterward is deprecated.
+        link: dict[str, Any] = (
+            {"via_device_id": entry.runtime_data.hub_device_id}
+            if _LINK_BY_DEVICE_ID
+            else {"via_device": (DOMAIN, entry.entry_id)}
+        )
+        self._attr_device_info = DeviceInfo(
             identifiers={(DOMAIN, host_device_identifier(entry.entry_id, host_id))},
             name=host.display_name if host else f"Host {host_id}",
             manufacturer=MANUFACTURER,
             model=_host_model(host),
             sw_version=host.os_version if host else None,
             configuration_url=coordinator.client.host_page_url(host_id),
+            # As in hub_device_info, a TypedDict DeviceInfo rejects this.
+            **link,  # type: ignore[typeddict-item,unused-ignore]
         )
-        if _LINK_BY_DEVICE_ID:
-            device_info["via_device_id"] = entry.runtime_data.hub_device_id
-        else:
-            # A TypedDict before 2026.11, which rejects the key it no longer
-            # declares; a class from 2026.11, which still accepts it.
-            device_info["via_device"] = (DOMAIN, entry.entry_id)  # type: ignore[typeddict-unknown-key,unused-ignore]
-        self._attr_device_info = device_info
 
     @property
     def host(self) -> FleetHost | None:
