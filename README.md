@@ -302,6 +302,40 @@ the Fleet API if daily is too slow. Pointing Fleet's other webhooks, such as
 vulnerabilities or host status, at the same URL is harmless: they are
 acknowledged and ignored.
 
+### When nothing arrives
+
+If `sensor.fleet_last_webhook_received` never changes, find which side is at
+fault:
+
+1. **Is Home Assistant reachable from the Fleet server?** Run this on the Fleet
+   server, with your URL. An empty body is acknowledged and ignored, so it is
+   safe, and it should print `200`:
+
+   ```bash
+   curl -s -o /dev/null -w '%{http_code}\n' -X POST \
+     -H 'Content-Type: application/json' -d '{}' \
+     http://192.0.2.10:8123/api/webhook/YOUR_WEBHOOK_ID
+   ```
+
+   The sensor should update. If the request fails, use Home Assistant's IP
+   address rather than its host name, and check any firewall between the two.
+2. **Is Fleet sending?** Only activities created *after* you enable the
+   automation are sent, so the "enabled activity automations" entry itself is
+   not. Create a new activity, then look for Fleet's connection attempt on the
+   Fleet server:
+
+   ```bash
+   sudo timeout 90 tcpdump -i any -nn 'tcp port 8123'
+   ```
+
+   Fleet logs failed deliveries at error level (`fire activity webhook to`).
+   If there are no packets and no error, check whether the Fleet service runs
+   behind an HTTP proxy (`systemctl show fleet -p Environment`), which would
+   send the request elsewhere.
+
+Polling keeps delivering every activity either way, so a webhook that never
+arrives costs speed, not events.
+
 ### Security
 
 Fleet does not sign its webhooks, so **the URL is the credential**. It contains

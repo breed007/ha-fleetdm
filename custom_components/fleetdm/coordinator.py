@@ -737,8 +737,26 @@ def _activity_event_payload(
         "activity_id": activity_id,
         "activity_type": activity.type,
         "created_at": activity.created_at.isoformat() if activity.created_at else None,
-        "details": activity.details,
+        "details": _redact_webhook_urls(activity.details),
         "source": source,
+    }
+
+
+# Matches the marker diagnostics uses.
+_REDACTED = "**REDACTED**"
+
+
+def _redact_webhook_urls(details: dict[str, Any]) -> dict[str, Any]:
+    """Hide webhook URLs that Fleet records in an activity's details.
+
+    Turning on activity automations logs an activity carrying the destination
+    URL. When that URL is this integration's, it is the webhook's only
+    credential, and firing it as an event would store it in the recorder and
+    logbook, where diagnostics are careful never to put it.
+    """
+    return {
+        key: _REDACTED if key.endswith("webhook_url") and value else value
+        for key, value in details.items()
     }
 
 
