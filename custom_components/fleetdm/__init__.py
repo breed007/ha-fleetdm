@@ -36,7 +36,7 @@ from .entity import (
     async_setup_host_device_sync,
     async_setup_hub_device_sync,
     host_id_from_identifiers,
-    hub_device_info,
+    hub_device_fields,
 )
 from .issues import async_delete_issues
 from .webhook_handler import FleetWebhookStatus, async_register_webhook
@@ -80,7 +80,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: FleetConfigEntry) -> boo
     # Registered here rather than left to the first hub entity, so host devices
     # can link to it by registry ID however the platforms happen to be ordered.
     hub = dr.async_get(hass).async_get_or_create(
-        config_entry_id=entry.entry_id, **hub_device_info(entry.entry_id, summary)
+        config_entry_id=entry.entry_id, **hub_device_fields(entry.entry_id, summary)
     )
 
     entry.runtime_data = FleetRuntimeData(

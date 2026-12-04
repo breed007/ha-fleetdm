@@ -520,8 +520,11 @@ Note that Home Assistant 2026.7 and later require Python 3.14. See
 [CONTRIBUTING.md](CONTRIBUTING.md) for the full setup, and
 [docs/HACS_SUBMISSION.md](docs/HACS_SUBMISSION.md) for the release process.
 
-CI runs pytest against the two most recent Home Assistant releases and the
-supported floor, plus ruff, hassfest and HACS validation.
+CI runs pytest against recent Home Assistant releases and the supported floor,
+plus strict mypy, ruff, hassfest and HACS validation. The test harness trails
+Home Assistant releases, so a weekly canary also boots the newest Home
+Assistant from PyPI with the integration (`scripts/canary_smoke.py`) and fails
+on any deprecation it reports.
 
 ---
 

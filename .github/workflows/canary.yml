@@ -1,0 +1,47 @@
+name: Canary
+
+# The test matrix is pinned to pytest-homeassistant-custom-component releases,
+# which trail Home Assistant by weeks or months, and an old harness will not
+# even import on a newer Home Assistant. In late 2026 it sat on 2026.10 while
+# 2026.11 made DeviceInfo a dataclass and 2026.12 deprecated three ways the
+# integration used it, and nothing here noticed.
+#
+# This job installs the newest Home Assistant on PyPI with no harness, boots it
+# with the integration against a fake Fleet server (scripts/canary_smoke.py),
+# and fails on any deprecation Home Assistant reports against the integration.
+# It also type-checks against that release.
+#
+# Scheduled because what it tests changes without any commit here; GitHub
+# emails the workflow's owner when a scheduled run fails. Also on pull
+# requests, where a failure may be upstream news rather than the change itself.
+
+on:
+  schedule:
+    - cron: "0 5 * * 1"
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  latest-home-assistant:
+    name: latest Home Assistant
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+
+      - name: Install the newest Home Assistant
+        run: |
+          python -m pip install --upgrade pip
+          pip install --upgrade homeassistant mypy==2.3.1
+          pip show homeassistant | grep -E "^(Name|Version)"
+
+      - name: Boot Home Assistant with the integration
+        # Home Assistant installs its own core integrations' requirements on
+        # first start, as it does for users; that takes a minute.
+        run: python scripts/canary_smoke.py
+
+      - name: Type check
+        run: mypy
