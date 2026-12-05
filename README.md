@@ -1,15 +1,17 @@
 # Fleet for Home Assistant
 
+<!-- ha-marketplace:exclude-start -->
 [![Tests](https://github.com/breed007/ha-fleetdm/actions/workflows/pytest.yml/badge.svg)](https://github.com/breed007/ha-fleetdm/actions/workflows/pytest.yml)
 [![Validate](https://github.com/breed007/ha-fleetdm/actions/workflows/validate.yml/badge.svg)](https://github.com/breed007/ha-fleetdm/actions/workflows/validate.yml)
-[![hacs](https://img.shields.io/badge/HACS-Default-41BDF5.svg)](https://hacs.xyz)
+[![Home Assistant Marketplace](https://img.shields.io/badge/Home%20Assistant-Marketplace-41BDF5.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=breed007&repository=ha-fleetdm&category=integration)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+<!-- ha-marketplace:exclude-end -->
 
 Bring your endpoint security posture into Home Assistant: which hosts are online,
 which policies are failing, and get notified the moment compliance drifts —
 instead of at your next manual [Fleet](https://fleetdm.com) review.
 
-This is a HACS-installable custom integration for Fleet, the open-source
+This is a custom integration for Fleet, the open-source
 osquery-based device management platform. It is read-only by design.
 
 **Requires Home Assistant 2025.2.0 or later.** CI tests against the two most
@@ -88,15 +90,35 @@ policy, each named after the policy in Fleet.*
 
 ## Installation
 
-### HACS (recommended)
+### Home Assistant Marketplace (recommended)
 
-Fleet is in the HACS default store, so there is no repository to add.
+On Home Assistant 2026.11 and later, Fleet is in the built-in Marketplace,
+which replaced HACS and carries the same catalog. There is no repository to
+add.
 
-[![Open in HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=breed007&repository=ha-fleetdm&category=integration)
+<!-- ha-marketplace:exclude-start -->
+[![Open in the Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=breed007&repository=ha-fleetdm&category=integration)
 
-1. In HACS, search for **Fleet** and open it, or use the button above.
-2. **Download**, then restart Home Assistant.
+1. **Settings → Marketplace**, search for **Fleet** and open it, or use the
+   button above.
+2. **Install**, then restart Home Assistant when the repair asks you to.
+<!-- ha-marketplace:exclude-end -->
 3. **Settings → Devices & Services → Add Integration → Fleet**.
+
+A new release can take several hours to appear as an update: the catalog is
+rebuilt every few hours, and Home Assistant reads it every six.
+
+If you upgraded from a version with HACS, Fleet moved over to the Marketplace
+on its own, along with its update entity.
+
+### HACS (Home Assistant before 2026.11)
+
+<!-- ha-marketplace:exclude-start -->
+[![Open in HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=breed007&repository=ha-fleetdm&category=integration)
+<!-- ha-marketplace:exclude-end -->
+
+In HACS, search for **Fleet**, **Download**, restart Home Assistant, then add
+the integration as above.
 
 ### Manual
 

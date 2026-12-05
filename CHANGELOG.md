@@ -7,6 +7,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.8.1] - 2026-12-04
+
+Ready for the Home Assistant Marketplace, which replaced HACS in Home
+Assistant 2026.11. No functional changes.
+
+### Added
+
+- **Marketplace categories.** The manifest now declares the category
+  `computers_network.monitoring` and the connectivity `network`, which the
+  Marketplace uses to filter its catalog. Without them, Fleet appeared under
+  no category.
+
+### Changed
+
+- **The README installs from the Marketplace first.** It gives Marketplace
+  steps and button for Home Assistant 2026.11 and later, keeps HACS for older
+  versions, and explains that a release takes several hours to show up as an
+  update. GitHub-only badges and buttons are hidden from the Marketplace's
+  copy of the README, which has its own install button.
+- Validation runs a November 2026 hassfest, which knows the new manifest
+  fields.
+
 ## [0.8.0] - 2026-12-04
 
 Ready for Home Assistant 2026.12, plus an early warning for the next upstream
@@ -391,7 +413,8 @@ First release. Fleet-level monitoring and per-policy compliance, read-only.
   tier, with the drift baseline seeding silently rather than firing an event
   for each of the 23 already-failing policies
 
-[Unreleased]: https://github.com/breed007/ha-fleetdm/compare/v0.8.0...HEAD
+[Unreleased]: https://github.com/breed007/ha-fleetdm/compare/v0.8.1...HEAD
+[0.8.1]: https://github.com/breed007/ha-fleetdm/compare/v0.8.0...v0.8.1
 [0.8.0]: https://github.com/breed007/ha-fleetdm/compare/v0.7.1...v0.8.0
 [0.7.1]: https://github.com/breed007/ha-fleetdm/compare/v0.7.0...v0.7.1
 [0.7.0]: https://github.com/breed007/ha-fleetdm/compare/v0.6.0...v0.7.0
