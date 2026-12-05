@@ -203,6 +203,7 @@ IP, and turning verification off to work around that is the wrong fix.
 | Redact hostnames in diagnostics | on | See [Diagnostics](#diagnostics) |
 | Accept webhooks from Fleet | off | See [Webhooks](#webhooks-optional). The form shows the URL to give Fleet |
 | Only accept webhooks from the local network | on | Turn off only if Fleet posts from outside your network |
+| Generate a new webhook URL | off | One-shot: replaces the webhook URL on save and retires the old one. See [Security](#security) |
 
 ---
 
@@ -562,7 +563,9 @@ software sensor, `host_enrolled` and `host_went_missing` events.
 
 **Since then** — per-label host counts (0.3), disk, MDM and OS-version sensors
 (0.4), the platinum quality scale (0.5), webhook push for activities and
-failing policies (0.6), and disk encryption and blueprints (0.7).
+failing policies (0.6), disk encryption and blueprints (0.7), Home Assistant
+2026.12 compatibility and webhook URL redaction (0.8), Marketplace listing
+(0.8.1), and webhook URL rotation (0.9).
 
 **Still open** — team filtering (Fleet Premium only, so it does nothing on
 Free).
@@ -584,7 +587,7 @@ python3 -m venv .venv
 
 Note that Home Assistant 2026.7 and later require Python 3.14. See
 [CONTRIBUTING.md](CONTRIBUTING.md) for the full setup, and
-[docs/HACS_SUBMISSION.md](docs/HACS_SUBMISSION.md) for the release process.
+[docs/RELEASING.md](docs/RELEASING.md) for the release process.
 
 CI runs pytest against recent Home Assistant releases and the supported floor,
 plus strict mypy, ruff, hassfest and HACS validation. The test harness trails
