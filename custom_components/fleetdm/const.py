@@ -25,6 +25,8 @@ CONF_MISSING_AFTER_HOURS: Final = "missing_after_hours"
 CONF_REDACT_HOSTNAMES: Final = "redact_hostnames_in_diagnostics"
 CONF_WEBHOOKS: Final = "webhooks"
 CONF_WEBHOOK_LOCAL_ONLY: Final = "webhook_local_only"
+# A one-shot action in the options form, never stored as an option.
+CONF_NEW_WEBHOOK_URL: Final = "new_webhook_url"
 
 # Option defaults
 DEFAULT_SUMMARY_INTERVAL: Final = 60

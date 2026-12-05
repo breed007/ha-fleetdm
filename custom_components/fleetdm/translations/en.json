@@ -64,7 +64,8 @@
           "label_sensors": "Label host-count sensors",
           "activity_events": "Fleet activity events",
           "webhooks": "Accept webhooks from Fleet",
-          "webhook_local_only": "Only accept webhooks from the local network"
+          "webhook_local_only": "Only accept webhooks from the local network",
+          "new_webhook_url": "Generate a new webhook URL"
         },
         "data_description": {
           "summary_interval": "How often to poll Fleet for host counts and policy compliance, in seconds.",
@@ -76,7 +77,8 @@
           "label_sensors": "One sensor per Fleet label showing how many hosts match it. Fleet's own built-in labels are created but disabled, since several are always empty and All Hosts just restates the total.",
           "activity_events": "Fire an event for every entry in Fleet's audit feed — script runs, logins, policy edits and so on — with the Fleet activity type in the payload. Off by default because an active Fleet writes a great many of these.",
           "webhooks": "Fire host enrollment and activity events the moment Fleet records them, and an event naming the hosts that start failing a policy. Polling carries on alongside, and nothing fires twice.",
-          "webhook_local_only": "Fleet does not sign its webhooks, so the URL is the only credential. Leave this on unless your Fleet server posts from outside your network."
+          "webhook_local_only": "Fleet does not sign its webhooks, so the URL is the only credential. Leave this on unless your Fleet server posts from outside your network.",
+          "new_webhook_url": "Replace the URL above, for example if it has been shared or logged somewhere. The old URL stops working when you save, so paste the new one into Fleet's automations afterward. Open this form again to see it."
         }
       }
     }

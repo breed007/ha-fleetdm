@@ -48,6 +48,7 @@ from .const import (
     CONF_INVENTORY_INTERVAL,
     CONF_LABEL_SENSORS,
     CONF_MISSING_AFTER_HOURS,
+    CONF_NEW_WEBHOOK_URL,
     CONF_PER_HOST_ENTITIES,
     CONF_REDACT_HOSTNAMES,
     CONF_SUMMARY_INTERVAL,
@@ -300,7 +301,21 @@ class FleetOptionsFlow(OptionsFlow):
     ) -> ConfigFlowResult:
         """Manage the options."""
         if user_input is not None:
-            return self.async_create_entry(data=user_input)
+            submitted = dict(user_input)
+            if submitted.pop(CONF_NEW_WEBHOOK_URL, False):
+                # Retires a URL that has leaked: the old one stops working the
+                # moment this saves. Data and options change in one update, so
+                # the entry reloads once with the new ID registered, and the
+                # options saved below are then already in place.
+                self.hass.config_entries.async_update_entry(
+                    self.config_entry,
+                    data={
+                        **self.config_entry.data,
+                        CONF_WEBHOOK_ID: webhook.async_generate_id(),
+                    },
+                    options=submitted,
+                )
+            return self.async_create_entry(data=submitted)
 
         options = self.config_entry.options
 
@@ -397,6 +412,7 @@ class FleetOptionsFlow(OptionsFlow):
                         CONF_WEBHOOK_LOCAL_ONLY, DEFAULT_WEBHOOK_LOCAL_ONLY
                     ),
                 ): BooleanSelector(),
+                vol.Optional(CONF_NEW_WEBHOOK_URL, default=False): BooleanSelector(),
             }
         )
 

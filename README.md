@@ -366,6 +366,16 @@ Assistant accepts it only from your local network. Only turn off **Only accept
 webhooks from the local network** if your Fleet server posts from outside it,
 and then only over HTTPS.
 
+If the URL leaks, for example into a log, a screenshot or a shared config, tick
+**Generate a new webhook URL** in the options and save. The old URL stops
+working at once. Open the options again to copy the new one into Fleet's
+activity and policy automations.
+
+Integration versions before 0.8.0 fired Fleet's "enabled activity automations"
+activity with its details unchanged, so with activity events on, that event
+stored the URL in Home Assistant's history. If you enabled Fleet's activity
+automation while on one of those versions, generate a new URL.
+
 `fleetdm_policy_hosts_failing` payload:
 
 ```yaml
