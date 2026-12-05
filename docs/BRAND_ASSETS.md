@@ -70,7 +70,14 @@ and the white ones as neutral also describes what the integration reports.
 It does **not** use Home Assistant branding, which would wrongly imply this is
 an official integration.
 
-## Known: HACS shows "icon not available"
+## Fixed by the Marketplace: HACS showed "icon not available"
+
+On Home Assistant 2026.11 and later, the built-in Marketplace replaces HACS and
+reads icons through Home Assistant's brands proxy, which serves this
+integration's own `brand/` folder. Checked on 2026.12.0: the Marketplace's
+update entity for Fleet shows `/api/brands/integration/fleetdm/icon.png`, and
+it serves this icon. The rest of this section applies only to HACS on older
+Home Assistant versions.
 
 The icon renders correctly on **Settings → Devices & Services**, which is where
 Home Assistant itself draws it. HACS's own dashboard and update cards show a
