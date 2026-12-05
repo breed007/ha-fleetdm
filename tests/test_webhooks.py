@@ -11,7 +11,9 @@ from __future__ import annotations
 import re
 from datetime import timedelta
 from http import HTTPStatus
+from types import SimpleNamespace
 from typing import Any
+from unittest.mock import patch
 
 import pytest
 from homeassistant.config_entries import ConfigEntryState
@@ -23,9 +25,11 @@ from pytest_homeassistant_custom_component.common import (
     async_fire_time_changed,
 )
 
+from custom_components import fleetdm
 from custom_components.fleetdm.const import (
     CONF_ACTIVITY_EVENTS,
     CONF_API_TOKEN,
+    CONF_NEW_WEBHOOK_URL,
     CONF_URL,
     CONF_VERIFY_SSL,
     CONF_WEBHOOK_ID,
@@ -549,3 +553,55 @@ async def test_webhook_url_redacted_from_activity_events(
     assert len(events) == 1
     assert events[0].data["details"] == {"webhook_url": "**REDACTED**"}
     assert secret not in str(hass.states.async_all())
+
+
+async def _save_options(hass, entry, **changes: Any) -> None:
+    """Submit the options form with its current defaults plus ``changes``."""
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    defaults = {
+        key.schema: key.default()
+        for key in result["data_schema"].schema
+        if callable(getattr(key, "default", None))
+    }
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"], {**defaults, **changes}
+    )
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    await hass.async_block_till_done()
+
+
+async def test_new_webhook_url_retires_the_old_one(hass, webhook_entry, post) -> None:
+    """Rotating the URL makes the old one deliver nothing and the new one work."""
+    events = async_capture_events(hass, EVENT_HOST_ENROLLED)
+    old = SimpleNamespace(data=dict(webhook_entry.data))
+
+    with patch(
+        "custom_components.fleetdm.async_setup_entry",
+        wraps=fleetdm.async_setup_entry,
+    ) as setups:
+        await _save_options(hass, webhook_entry, **{CONF_NEW_WEBHOOK_URL: True})
+    # New data and options land together, so the entry reloads once, not twice.
+    assert setups.call_count == 1
+
+    assert webhook_entry.data[CONF_WEBHOOK_ID] != old.data[CONF_WEBHOOK_ID]
+    # A one-shot action, not a setting: it must not stick in the options.
+    assert CONF_NEW_WEBHOOK_URL not in webhook_entry.options
+    assert webhook_entry.options[CONF_WEBHOOKS] is True
+    assert webhook_entry.state is ConfigEntryState.LOADED
+
+    await post(old, webhook_activity())
+    assert events == []
+
+    await post(webhook_entry, webhook_activity())
+    assert len(events) == 1
+
+
+async def test_saving_options_keeps_the_webhook_url(hass, webhook_entry) -> None:
+    """Saving the form for any other reason leaves the URL alone."""
+    before = webhook_entry.data[CONF_WEBHOOK_ID]
+
+    await _save_options(hass, webhook_entry, **{CONF_ACTIVITY_EVENTS: True})
+
+    assert webhook_entry.data[CONF_WEBHOOK_ID] == before
+    assert webhook_entry.options[CONF_ACTIVITY_EVENTS] is True
+    assert CONF_NEW_WEBHOOK_URL not in webhook_entry.options

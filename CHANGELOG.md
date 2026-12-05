@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-04
+
+### Added
+
+- **Generate a new webhook URL.** A new option replaces the webhook's ID, which
+  is its only credential, and retires the old URL as soon as you save. Use it
+  when the URL has leaked. That includes any install that enabled Fleet's
+  activity automation while running a version before 0.8.0, which stored the
+  URL in Home Assistant's history. The entry reloads once, and the option is
+  not saved as a setting.
+
 ## [0.8.1] - 2026-12-04
 
 Ready for the Home Assistant Marketplace, which replaced HACS in Home
@@ -413,7 +424,8 @@ First release. Fleet-level monitoring and per-policy compliance, read-only.
   tier, with the drift baseline seeding silently rather than firing an event
   for each of the 23 already-failing policies
 
-[Unreleased]: https://github.com/breed007/ha-fleetdm/compare/v0.8.1...HEAD
+[Unreleased]: https://github.com/breed007/ha-fleetdm/compare/v0.9.0...HEAD
+[0.9.0]: https://github.com/breed007/ha-fleetdm/compare/v0.8.1...v0.9.0
 [0.8.1]: https://github.com/breed007/ha-fleetdm/compare/v0.8.0...v0.8.1
 [0.8.0]: https://github.com/breed007/ha-fleetdm/compare/v0.7.1...v0.8.0
 [0.7.1]: https://github.com/breed007/ha-fleetdm/compare/v0.7.0...v0.7.1
